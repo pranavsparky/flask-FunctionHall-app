@@ -1,6 +1,6 @@
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
@@ -50,9 +50,13 @@ def draw_header_page1(canvas, doc, title_text):
         except:
             pass
 
+    canvas.setFont("Helvetica-Bold", 9)
+    canvas.setFillColor(colors.black)
+    canvas.drawCentredString(w / 2, h - 130, "GST: 37AFQPN0656L1ZU")
+
     canvas.setFont("Helvetica-Bold", 16)
     canvas.setFillColor(colors.black)
-    canvas.drawCentredString(w / 2, h - 140, title_text)
+    canvas.drawCentredString(w / 2, h - 153, title_text)
 
     canvas.setFont("Helvetica-Oblique", 9)
     canvas.setFillColor(colors.grey)
@@ -186,6 +190,42 @@ def generate_bill(data):
     story.append(guest_tbl)
     story.append(Spacer(1, 8))
 
+    # ---------------- Optional Company Details -------------------------------------------
+    from xml.sax.saxutils import escape
+
+    company_name = (data.get("company_name") or "").strip()
+    guest_company_gst = (data.get("guest_company_gst") or "").strip()
+    company_details = []
+
+    if company_name:
+        company_details.append(
+            Paragraph(f"<b>Company Name:</b><br/>{escape(company_name)}", normal)
+        )
+    if guest_company_gst:
+        company_details.append(
+            Paragraph(f"<b>Guest Company GST:</b><br/>{escape(guest_company_gst)}", normal)
+        )
+
+    if company_details:
+        company_tbl = Table(
+            [company_details],
+            colWidths=[doc.width / len(company_details)] * len(company_details),
+        )
+        company_tbl.setStyle(
+            TableStyle(
+                [
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
+        story.append(company_tbl)
+        story.append(Spacer(1, 8))
+
     # ---------------- Room Details -------------------------------------------------------
     room_needed = data.get("room_needed") == "on"
 
@@ -314,13 +354,14 @@ def generate_bill(data):
     # ---------------- Remarks -------------------------------------------------------------
     remarks = data.get("remarks", "").strip()
     if remarks:
-        story.append(Paragraph("Remarks:", header_style))
-        for line in remarks.splitlines():
-            story.append(Paragraph(line, normal))
+        remarks_content = [Paragraph("Remarks:", header_style)]
+        remarks_content.extend(Paragraph(line, normal) for line in remarks.splitlines())
+        # Keep the Remarks heading with its content so it is never stranded
+        # at the bottom of one page while the remarks begin on the next.
+        story.append(KeepTogether(remarks_content))
 
-    # ---------------- PAGE 2 -------------------------------------------------------------
-    story.append(PageBreak())
-    ##story.append(Spacer(1, 4))
+    # ---------------- TERMS & CONDITIONS -----------------------------------------------
+    # Allow terms to flow directly after Remarks instead of forcing a new page.
     story.append(Paragraph("Important Terms & Conditions:", header_style))
 
     if advance_amt > 0:

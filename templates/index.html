@@ -74,6 +74,10 @@
       flex: 1;
     }
 
+    .company-details-row label {
+      font-size: 15px;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -155,6 +159,9 @@
 
     <div style="text-align:center; margin-bottom:8px;">
       <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" style="max-width:180px;">
+      <div style="color:black; text-align:center; font-size:13px; font-weight:700; margin-top:2px;">
+        GST: 37AFQPN0656L1ZU
+      </div>
     </div>
 
     <h2>Function Hall Booking Quotation</h2>
@@ -194,6 +201,18 @@
         <div>
           <label>Function Checkout Date and Time</label>
           <input type="datetime-local" id="checkout" name="checkout" required>
+        </div>
+      </div>
+
+      <div class="row company-details-row">
+        <div>
+          <label>Company Name:</label>
+          <input type="text" name="company_name">
+        </div>
+
+        <div>
+          <label>Guest Company GST:</label>
+          <input type="text" name="guest_company_gst">
         </div>
       </div>
 
