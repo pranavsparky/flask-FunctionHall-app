@@ -40,6 +40,8 @@ def generate():
         "pax": request.form.get('pax'),
         "mobile": request.form.get('mobile'),
         "event_type": request.form.get('event_type'),
+        "company_name": request.form.get('company_name'),
+        "guest_company_gst": request.form.get('guest_company_gst'),
 
         "checkin": request.form.get('checkin'),
         "checkout": request.form.get('checkout'),
